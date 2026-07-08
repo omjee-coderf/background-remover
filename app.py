@@ -19,8 +19,12 @@ from rembg import remove
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
+from dotenv import load_dotenv
+load_dotenv()
+
 app = Flask(__name__)
-app.secret_key = "super_secret_key_change_this"
+app.secret_key = os.environ.get("SECRET_KEY", "super_secret_key_change_this")
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB upload limit
 
 # =========================
 # CONFIG
@@ -319,6 +323,12 @@ def download_file(filename):
     username = session.get("username", "guest")
     user_output_folder = get_user_folder(app.config["OUTPUT_FOLDER"], username)
     return send_from_directory(user_output_folder, filename, as_attachment=True)
+
+
+@app.errorhandler(413)
+def file_too_large(e):
+    flash("File too large. Maximum upload size is 10MB.", "danger")
+    return redirect(url_for("index"))
 
 
 # =========================

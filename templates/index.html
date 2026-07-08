@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Remove Background{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>Remove image backgrounds instantly</h1>
+    <p class="sub">Upload a photo, pick a background style, and download the result — all powered by AI.</p>
+</div>
+
+<div class="layout">
+    <form method="POST" enctype="multipart/form-data" class="upload-card" id="upload-form">
+        <label class="dropzone" id="dropzone" for="main_image">
+            <input type="file" id="main_image" name="main_image" accept=".png,.jpg,.jpeg,.webp" required>
+            <div class="dropzone-content">
+                <span class="dz-icon">📤</span>
+                <p><strong>Click to upload</strong> or drag & drop</p>
+                <p class="dz-hint">PNG, JPG, JPEG, WEBP — up to 10MB</p>
+                <p class="dz-filename" id="dz-filename"></p>
+            </div>
+        </label>
+
+        <div class="field-group">
+            <label class="field-label">Background style</label>
+            <div class="bg-mode-options">
+                <label class="mode-pill"><input type="radio" name="bg_mode" value="transparent" checked> Transparent</label>
+                <label class="mode-pill"><input type="radio" name="bg_mode" value="solid"> Solid Color</label>
+                <label class="mode-pill"><input type="radio" name="bg_mode" value="template"> Template</label>
+                <label class="mode-pill"><input type="radio" name="bg_mode" value="custom"> Custom Upload</label>
+            </div>
+        </div>
+
+        <div class="field-group" id="solid-options" style="display:none;">
+            <label class="field-label" for="bg_color">Pick a color</label>
+            <input type="color" id="bg_color" name="bg_color" value="#ffffff">
+        </div>
+
+        <div class="field-group" id="template-options" style="display:none;">
+            <label class="field-label" for="template_name">Choose a template</label>
+            <select id="template_name" name="template_name">
+                <option value="">-- Select template --</option>
+                {% for t in templates %}
+                <option value="{{ t }}">{{ t }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field-group" id="custom-options" style="display:none;">
+            <label class="field-label" for="custom_bg">Upload background image</label>
+            <input type="file" id="custom_bg" name="custom_bg" accept=".png,.jpg,.jpeg,.webp">
+        </div>
+
+        <button type="submit" class="btn-primary full" id="submit-btn">
+            <span class="btn-text">✨ Remove Background</span>
+        </button>
+    </form>
+
+    <div class="result-card">
+        {% if result %}
+            <h2>Result</h2>
+            <div class="result-images">
+                <div class="result-img-box">
+                    <p class="img-label">Original</p>
+                    <img src="{{ result.original_image }}" alt="Original image">
+                </div>
+                <div class="result-img-box checkered">
+                    <p class="img-label">Processed</p>
+                    <img src="{{ result.output_image }}" alt="Processed image">
+                </div>
+            </div>
+            <a href="{{ url_for('download_file', filename=result.download_file) }}" class="btn-primary full">⬇ Download</a>
+        {% else %}
+            <div class="empty-state">
+                <span class="dz-icon">🖼️</span>
+                <p>Your result will appear here after processing.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

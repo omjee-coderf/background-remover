@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}AI Background Remover{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="brand" href="{{ url_for('index') }}">✂️ BG Remover <span>Ultra</span></a>
+    <div class="nav-links">
+        {% if session.get('user_id') %}
+            <span class="nav-user">Hi, {{ session.get('username') }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-link">Logout</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn-link">Login</a>
+            <a href="{{ url_for('signup') }}" class="btn-link btn-primary">Sign up</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="flash-wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <p>AI Background Remover &mdash; Ultra Premium</p>
+</footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
